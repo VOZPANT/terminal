@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VozPant · Terminal para computador</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --fondo1:#0b3d3a; --fondo2:#06504f; --verde:#1fa971; --texto:#ffffff; --suave:rgba(255,255,255,.78); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--texto);
+    background: linear-gradient(160deg, var(--fondo1), var(--fondo2));
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+  main { width: min(920px, 94vw); padding: 24px; }
+  h1 { font-size: clamp(34px, 6vw, 64px); margin: 0 0 6px; letter-spacing: .5px; }
+  .sub { color: var(--suave); font-size: clamp(16px, 2.2vw, 22px); margin-bottom: 28px; }
+  .tarjeta { background: rgba(255,255,255,.08); border-radius: 22px; padding: 28px; }
+  input {
+    font-size: 40px; letter-spacing: 12px; text-align: center; width: 100%; max-width: 420px;
+    padding: 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,.35);
+    background: rgba(0,0,0,.25); color: #fff; outline: none;
+  }
+  input:focus { border-color: var(--verde); }
+  button {
+    font-size: 22px; font-weight: 700; padding: 16px 28px; margin: 10px 6px 0;
+    border-radius: 999px; border: 0; cursor: pointer; background: var(--verde); color: #fff;
+  }
+  button.sec { background: rgba(255,255,255,.16); }
+  button:disabled { opacity: .5; cursor: default; }
+  .estado { margin-top: 18px; font-size: 18px; color: var(--suave); min-height: 26px; }
+  .estado.error { color: #ffd2d2; font-weight: 700; }
+  .punto { display:inline-block; width:12px; height:12px; border-radius:50%; background:#888; margin-right:8px; vertical-align:middle; }
+  .punto.ok { background:#3be08f; }
+  #pago { display: none; }
+  #pago .etq { font-size: clamp(22px, 4vw, 40px); font-weight: 800; letter-spacing: 2px; }
+  #pago .valor { font-size: clamp(64px, 16vw, 190px); font-weight: 900; line-height: 1.05; margin: 8px 0; }
+  #pago .nombre { font-size: clamp(26px, 5vw, 56px); font-weight: 700; word-break: break-word; }
+  #pago .plat { margin-top: 10px; color: var(--suave); font-size: 20px; }
+  #periodos { margin-top: 18px; }
+  #periodos button { font-size: 18px; padding: 10px 22px; margin: 4px; background: rgba(255,255,255,.16); }
+  #periodos button.activo { background: var(--verde); }
+  #resumen { margin-top: 10px; font-size: clamp(20px, 3vw, 30px); font-weight: 800; }
+  #hist { margin-top: 10px; text-align: left; font-size: 18px; color: var(--suave); max-height: 30vh; overflow: auto; }
+  #hist .fila { display: flex; justify-content: space-between; gap: 12px; padding: 6px 2px; border-top: 1px solid rgba(255,255,255,.14); }
+  #hist .fila b { color: #fff; white-space: nowrap; }
+  #hist .vacio { padding: 10px 2px; }
+  .oculto { display: none !important; }
+  .pie { margin-top: 26px; font-size: 14px; color: var(--suave); }
+  a { color: #bff5dc; }
+</style>
+</head>
+<body>
+<main>
+  <h1>VozPant</h1>
+  <div class="sub">Terminal para computador</div>
+
+  <!-- 1. Vincular -->
+  <section id="vincular" class="tarjeta oculto">
+    <p style="font-size:20px;margin-top:0">En el teléfono principal: <b>Configuración › Caja Remota › Soy el dueño</b> y escribe aquí el código de 6 números.</p>
+    <input id="codigo" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+    <div><button id="btnVincular">Vincular este computador</button></div>
+  </section>
+
+  <!-- 2. Iniciar (el navegador exige un clic para poder hablar) -->
+  <section id="iniciar" class="tarjeta oculto">
+    <p style="font-size:22px;margin-top:0">Este computador ya está vinculado.</p>
+    <button id="btnIniciar">▶ Iniciar terminal</button>
+    <div><button id="btnDesvincular1" class="sec">Desvincular este computador</button></div>
+  </section>
+
+  <!-- 3. Escuchando -->
+  <section id="escuchando" class="oculto">
+    <div id="espera" class="tarjeta">
+      <div style="font-size:clamp(26px,4vw,44px);font-weight:800"><span id="punto" class="punto"></span>Terminal activa</div>
+      <div class="sub" style="margin:10px 0 0">Esperando pagos… deja esta pestaña abierta y el computador sin suspenderse.</div>
+    </div>
+    <div id="pago" class="tarjeta">
+      <div class="etq">PAGO RECIBIDO</div>
+      <div class="valor" id="pValor"></div>
+      <div class="nombre" id="pNombre"></div>
+      <div class="plat" id="pPlat"></div>
+    </div>
+    <div id="periodos">
+      <button data-p="dia" class="activo">Día</button><button data-p="semana">Semana</button><button data-p="mes">Mes</button>
+    </div>
+    <div id="resumen"></div>
+    <div id="hist"></div>
+    <div>
+      <button id="btnProbar" class="sec">🔊 Probar voz</button>
+      <button id="btnDesvincular2" class="sec">Desvincular</button>
+    </div>
+  </section>
+
+  <div id="estado" class="estado"></div>
+  <div id="aviso" class="estado error oculto"></div>
+  <div class="pie">VozPant solo recibe el valor, el nombre de quien paga y la plataforma. Nunca claves, saldos ni códigos del banco.</div>
+</main>
+
+<script type="module">
+/* ------------------------------------------------------------------
+   CONFIGURACIÓN DE FIREBASE (web). Estos datos no son secretos: se
+   copian de Firebase › Configuración del proyecto › Tus apps › Web.
+   ------------------------------------------------------------------ */
+const firebaseConfig = {
+  apiKey: "AIzaSyAJPv1fTIkPvpEA6BAVyYAfAegwRe70bJU",
+  authDomain: "vozpant.firebaseapp.com",
+  databaseURL: "https://vozpant-default-rtdb.firebaseio.com",
+  projectId: "vozpant",
+  appId: "1:710084847747:web:1a7afeae358a751ffb53b6"
+};
+const CONFIGURADO = firebaseConfig.apiKey !== "PEGAR_AQUI";
+
+const $ = (id) => document.getElementById(id);
+const LS = { grupo: "vozpant_web_grupo", dispositivo: "vozpant_web_dispositivo", vistos: "vozpant_web_vistos" };
+
+/* ---------- Número a palabras (para que la voz lea "diez mil", no "10.000") ---------- */
+const UN = ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+const DEC = ["","","","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"];
+const CEN = ["","ciento","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"];
+function menosDeMil(n) {
+  if (n === 0) return "";
+  if (n === 100) return "cien";
+  const c = Math.floor(n / 100), r = n % 100, partes = [];
+  if (c) partes.push(CEN[c]);
+  if (r) {
+    if (r < 30) partes.push(UN[r]);
+    else { const d = Math.floor(r / 10), u = r % 10; partes.push(u ? DEC[d] + " y " + UN[u] : DEC[d]); }
+  }
+  return partes.join(" ");
+}
+const apocope = (t) => t.replace(/veintiuno$/, "veintiún").replace(/uno$/, "un");
+function numeroAPalabras(n) {
+  n = Math.floor(Number(n) || 0);
+  if (n === 0) return "cero";
+  if (n < 0) return "menos " + numeroAPalabras(-n);
+  const millones = Math.floor(n / 1e6), miles = Math.floor((n % 1e6) / 1000), resto = n % 1000, p = [];
+  if (millones) {
+    if (millones === 1) p.push("un millón");
+    else p.push(apocope(numeroAPalabras(millones)) + " millones");
+  }
+  if (miles) p.push(miles === 1 ? "mil" : apocope(menosDeMil(miles)) + " mil");
+  if (resto) p.push(menosDeMil(resto));
+  let t = p.join(" ");
+  if (n % 1e6 === 0 && millones) t += " de";
+  return t;
+}
+window.__numeroAPalabras = numeroAPalabras; // para pruebas
+
+/* ---------- Voz ---------- */
+let vozLista = false, vozEs = null;
+function elegirVoz() {
+  const voces = speechSynthesis.getVoices();
+  vozEs = voces.find(v => /^es[-_]CO/i.test(v.lang)) || voces.find(v => /^es[-_](MX|US|419)/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang)) || null;
+}
+if ("speechSynthesis" in window) { speechSynthesis.onvoiceschanged = elegirVoz; elegirVoz(); }
+function hablar(texto) {
+  if (!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = vozEs ? vozEs.lang : "es-CO"; if (vozEs) u.voice = vozEs; u.rate = 0.95; u.volume = 1;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function pagoEnVoz(valor) { return "Pago recibido por " + numeroAPalabras(valor) + " pesos."; }
+
+/* ---------- Pantalla ---------- */
+const pesos = (n) => "$" + Number(n).toLocaleString("es-CO");
+let temporizador = null;
+function mostrarPago(p, enVoz = true) {
+  $("pValor").textContent = pesos(p.valor);
+  $("pNombre").textContent = p.nombre || "";
+  $("pPlat").textContent = p.plataforma ? "vía " + p.plataforma : "";
+  $("espera").style.display = "none"; $("pago").style.display = "block";
+  if (enVoz) hablar(pagoEnVoz(p.valor));
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => { $("pago").style.display = "none"; $("espera").style.display = "block"; }, 15000);
+}
+function vista(cual) {
+  for (const id of ["vincular", "iniciar", "escuchando"]) $(id).classList.toggle("oculto", id !== cual);
+}
+function estado(txt, error = false) {
+  const e = $("estado"); e.textContent = txt || ""; e.classList.toggle("error", !!error);
+}
+function aviso(txt) { const a = $("aviso"); a.textContent = txt || ""; a.classList.toggle("oculto", !txt); }
+
+/* ---------- Historial: Día · Semana (desde el lunes) · Mes (desde el día 1) ---------- */
+const pagos = new Map();
+let periodo = "dia";
+const NOMBRE_PERIODO = { dia: "Hoy", semana: "Esta semana", mes: "Este mes" };
+function inicioPeriodo(per, ahora = new Date()) {
+  const d = new Date(ahora); d.setHours(0, 0, 0, 0);
+  if (per === "semana") d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  if (per === "mes") d.setDate(1);
+  return d.getTime();
+}
+window.__inicioPeriodo = inicioPeriodo; // para pruebas
+function renderHistorial() {
+  const desde = inicioPeriodo(periodo);
+  const lista = [...pagos.values()].filter(p => (p.fecha || 0) >= desde).sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
+  const total = lista.reduce((s, p) => s + (Number(p.valor) || 0), 0);
+  $("resumen").textContent = NOMBRE_PERIODO[periodo] + ": " + pesos(total) + " · " + lista.length + (lista.length === 1 ? " pago" : " pagos");
+  const cont = $("hist"); cont.textContent = "";
+  if (!lista.length) { const v = document.createElement("div"); v.className = "vacio"; v.textContent = "No hay pagos en este periodo."; cont.appendChild(v); }
+  for (const p of lista.slice(0, 300)) {
+    const f = new Date(p.fecha || 0);
+    const hora = f.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+    const cuando = periodo === "dia" ? hora : f.toLocaleDateString("es-CO", { day: "2-digit", month: "2-digit" }) + " " + hora;
+    const fila = document.createElement("div"); fila.className = "fila";
+    const izq = document.createElement("span"); izq.textContent = cuando + "  ·  " + (p.nombre || "") + (p.plataforma ? "  (" + p.plataforma + ")" : "");
+    const der = document.createElement("b"); der.textContent = pesos(p.valor);
+    fila.append(izq, der); cont.appendChild(fila);
+  }
+  document.querySelectorAll("#periodos button").forEach(b => b.classList.toggle("activo", b.dataset.p === periodo));
+}
+let renderPendiente = false;
+function pedirRender() { if (renderPendiente) return; renderPendiente = true; setTimeout(() => { renderPendiente = false; renderHistorial(); }, 60); }
+setInterval(renderHistorial, 60000);   // cambia de día/semana/mes solo
+document.querySelectorAll("#periodos button").forEach(b => b.onclick = () => { periodo = b.dataset.p; renderHistorial(); });
+
+/* ---------- Mantener la pantalla encendida ---------- */
+let wake = null;
+async function pantallaEncendida() { try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (_) {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !$("escuchando").classList.contains("oculto")) pantallaEncendida(); });
+
+/* ---------- Firebase ---------- */
+let fb = null;
+async function cargarFirebase() {
+  if (fb) return fb;
+  const V = "10.14.1", base = `https://www.gstatic.com/firebasejs/${V}/`;
+  const [app, auth, db] = await Promise.all([
+    import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-database.js")
+  ]);
+  const a = app.initializeApp(firebaseConfig);
+  fb = { app, auth, db, A: auth.getAuth(a), D: db.getDatabase(a) };
+  return fb;
+}
+async function sesion() {
+  const f = await cargarFirebase();
+  if (f.A.currentUser) return f.A.currentUser;
+  await new Promise((res) => { const off = f.auth.onAuthStateChanged(f.A, () => { off(); res(); }); });
+  if (f.A.currentUser) return f.A.currentUser;
+  return (await f.auth.signInAnonymously(f.A)).user;
+}
+function dispositivoId() {
+  let id = localStorage.getItem(LS.dispositivo);
+  if (!id) { id = "web-" + crypto.randomUUID(); localStorage.setItem(LS.dispositivo, id); }
+  return id;
+}
+
+async function vincular() {
+  aviso("");
+  if (!CONFIGURADO) { aviso("Falta la configuración de Firebase en esta página."); return; }
+  const codigo = $("codigo").value.replace(/\D/g, "");
+  if (codigo.length !== 6) { aviso("Escribe los 6 números del código."); return; }
+  $("btnVincular").disabled = true; estado("Vinculando…");
+  try {
+    const f = await cargarFirebase(), user = await sesion();
+    const ref = f.db.ref(f.D, "vinculaciones/" + codigo);
+    const snap = await f.db.get(ref);
+    if (!snap.exists()) { aviso("Ese código no existe o ya venció."); return; }
+    const v = snap.val();
+    if (!v.grupoId) { aviso("El código no es válido."); return; }
+    if (Date.now() > (v.venceEn || 0)) { aviso("El código venció. Genera uno nuevo en el teléfono principal."); return; }
+    await f.db.set(f.db.ref(f.D, `grupos/${v.grupoId}/miembros/${user.uid}`), {
+      rol: "TERMINAL", deviceId: dispositivoId(), vinculadoEn: Date.now(), codigo
+    });
+    try { await f.db.remove(ref); } catch (_) {}   // el código es de un solo uso
+    localStorage.setItem(LS.grupo, v.grupoId);
+    estado(""); await iniciar();
+  } catch (e) {
+    aviso("No se pudo vincular: " + (e && e.message ? e.message : e));
+  } finally { $("btnVincular").disabled = false; if ($("estado").textContent === "Vinculando…") estado(""); }
+}
+
+let detenerEscucha = null;
+async function iniciar() {
+  aviso("");
+  hablar(" ");  // “desbloquea” la voz con este clic
+  const grupo = localStorage.getItem(LS.grupo);
+  if (!grupo) { vista("vincular"); return; }
+  if (!CONFIGURADO) { aviso("Falta la configuración de Firebase en esta página."); return; }
+  try {
+    const f = await cargarFirebase(); await sesion();
+    vista("escuchando"); estado("Conectando…"); pantallaEncendida();
+    const inicio = Date.now();
+    if (detenerEscucha) detenerEscucha();
+    pagos.clear(); renderHistorial();
+    // Trae el historial desde el inicio de la semana o del mes (el que sea más antiguo).
+    const desdeHistorial = Math.min(inicioPeriodo("semana"), inicioPeriodo("mes"));
+    const consulta = f.db.query(f.db.ref(f.D, `grupos/${grupo}/pagos`), f.db.orderByChild("fecha"), f.db.startAt(desdeHistorial));
+    const vistos = new Set(JSON.parse(sessionStorage.getItem(LS.vistos) || "[]"));
+    detenerEscucha = f.db.onChildAdded(consulta, (snap) => {
+      const p = snap.val(); if (!p || !p.id || pagos.has(p.id)) return;
+      pagos.set(p.id, p); pedirRender();
+      // Los pagos anteriores a abrir la página solo van al historial, sin voz.
+      if ((p.fecha || 0) < inicio - 5000 || vistos.has(p.id)) return;
+      vistos.add(p.id); sessionStorage.setItem(LS.vistos, JSON.stringify([...vistos].slice(-200)));
+      mostrarPago(p);
+    }, (err) => { aviso("No se puede leer la Caja Remota: " + err.message); });
+    f.db.onValue(f.db.ref(f.D, ".info/connected"), (s) => {
+      $("punto").classList.toggle("ok", s.val() === true);
+      estado(s.val() === true ? "" : "Sin conexión con VozPant… reintentando.");
+    });
+  } catch (e) { aviso("No se pudo iniciar: " + (e && e.message ? e.message : e)); }
+}
+function desvincular() {
+  localStorage.removeItem(LS.grupo); sessionStorage.removeItem(LS.vistos);
+  if (detenerEscucha) detenerEscucha();
+  detenerEscucha = null; pagos.clear(); renderHistorial(); vista("vincular"); estado("Computador desvinculado.");
+}
+
+/* ---------- Botones ---------- */
+$("btnVincular").onclick = vincular;
+$("codigo").addEventListener("keydown", (e) => { if (e.key === "Enter") vincular(); });
+$("btnIniciar").onclick = iniciar;
+$("btnDesvincular1").onclick = desvincular;
+$("btnDesvincular2").onclick = desvincular;
+$("btnProbar").onclick = () => {
+  const p = { id: "demo-" + Date.now(), valor: 10000, nombre: "PRUEBA DE VOZ", plataforma: "VozPant", fecha: Date.now() };
+  pagos.set(p.id, p); renderHistorial(); mostrarPago(p);
+};
+
+/* ---------- Arranque ---------- */
+if (!CONFIGURADO) aviso("Modo de prueba: todavía no está conectado a Firebase. Puedes oír la voz con «Probar voz».");
+renderHistorial();
+if (localStorage.getItem(LS.grupo)) vista("iniciar"); else vista(CONFIGURADO ? "vincular" : "escuchando");
+</script>
+</body>
+</html>
