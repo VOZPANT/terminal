@@ -318,8 +318,22 @@ $("btnIniciar").onclick = iniciar;
 $("btnDesvincular1").onclick = desvincular;
 $("btnDesvincular2").onclick = desvincular;
 $("btnProbar").onclick = () => {
-  const p = { id: "demo-" + Date.now(), valor: 10000, nombre: "PRUEBA DE VOZ", plataforma: "VozPant", fecha: Date.now() };
-  pagos.set(p.id, p); renderHistorial(); mostrarPago(p);
+  // La prueba NO se guarda ni suma al historial: solo prueba el sonido.
+  const ultimo = [...pagos.values()].filter(x => x.fecha).sort((a, b) => b.fecha - a.fecha)[0];
+  if (ultimo) {
+    $("pValor").textContent = pesos(ultimo.valor);
+    $("pNombre").textContent = "PRUEBA DE SONIDO · último pago: " + (ultimo.nombre || "");
+    $("pPlat").textContent = "No se suma al historial";
+    hablar("Prueba de sonido. VozPant está escuchando pagos. El último pago fue de " + numeroAPalabras(ultimo.valor) + " pesos.");
+  } else {
+    $("pValor").textContent = "🔊";
+    $("pNombre").textContent = "PRUEBA DE SONIDO";
+    $("pPlat").textContent = "VozPant está escuchando pagos";
+    hablar("Prueba de sonido. VozPant está escuchando pagos.");
+  }
+  $("espera").style.display = "none"; $("pago").style.display = "block";
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => { $("pago").style.display = "none"; $("espera").style.display = "block"; }, 8000);
 };
 
 /* ---------- Arranque ---------- */
