@@ -48,6 +48,9 @@
   #hist .fila { display: flex; justify-content: space-between; gap: 12px; padding: 6px 2px; border-top: 1px solid rgba(255,255,255,.14); }
   #hist .fila b { color: #fff; white-space: nowrap; }
   #hist .vacio { padding: 10px 2px; }
+  .senal { margin: 0 0 16px; padding: 16px 20px; border-radius: 16px; font-size: clamp(18px, 2.6vw, 26px); font-weight: 800; }
+  .senal.buena { background: rgba(59,224,143,.16); color: #bff5dc; font-size: 16px; font-weight: 600; padding: 8px 14px; }
+  .senal.mala { background: #b3261e; color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
   .oculto { display: none !important; }
   .pie { margin-top: 26px; font-size: 14px; color: var(--suave); }
   a { color: #bff5dc; }
@@ -74,6 +77,7 @@
 
   <!-- 3. Escuchando -->
   <section id="escuchando" class="oculto">
+    <div id="senal" class="senal oculto"></div>
     <div id="espera" class="tarjeta">
       <div style="font-size:clamp(26px,4vw,44px);font-weight:800"><span id="punto" class="punto"></span>Terminal activa</div>
       <div class="sub" style="margin:10px 0 0">Esperando pagos… deja esta pestaña abierta y el computador sin suspenderse.</div>
@@ -274,6 +278,47 @@ async function vincular() {
   } finally { $("btnVincular").disabled = false; if ($("estado").textContent === "Vinculando…") estado(""); }
 }
 
+/* ---------- Señal del teléfono del titular ---------- */
+// El teléfono principal escribe su hora (del servidor) cada minuto. Si deja de
+// llegar por más de este tiempo, se avisa en rojo (el teléfono se durmió o
+// VozPant se cerró) y los pagos pueden llegar tarde.
+const LIMITE_SENAL_S = 180;
+let senalEn = null, offsetServidor = 0, hayConexion = true, relojSenal = null, detenerSenal = null, detenerOffset = null;
+function textoTiempo(seg) {
+  const min = Math.floor(seg / 60);
+  if (min < 1) return "menos de 1 minuto";
+  if (min < 60) return min + (min === 1 ? " minuto" : " minutos");
+  const h = Math.floor(min / 60);
+  return h + (h === 1 ? " hora" : " horas");
+}
+function pintarSenal() {
+  const b = $("senal");
+  // Sin dato (versión anterior de la app) o sin internet en este computador: no se acusa al teléfono.
+  if (senalEn == null || !hayConexion) { b.classList.add("oculto"); return; }
+  const seg = Math.max(0, Math.round((Date.now() + offsetServidor - senalEn) / 1000));
+  b.classList.remove("oculto");
+  if (seg > LIMITE_SENAL_S) {
+    b.className = "senal mala";
+    b.textContent = "⚠ Sin señal del teléfono del titular hace " + textoTiempo(seg) + ". Los pagos pueden llegar tarde: pídele que encienda la pantalla de su teléfono.";
+  } else {
+    b.className = "senal buena";
+    b.textContent = "✓ Teléfono del titular conectado";
+  }
+}
+function detenerVigilanteSenal() {
+  if (detenerSenal) detenerSenal(); if (detenerOffset) detenerOffset();
+  detenerSenal = detenerOffset = null; clearInterval(relojSenal); relojSenal = null;
+  senalEn = null; $("senal").classList.add("oculto");
+}
+function iniciarVigilanteSenal(f, grupo) {
+  detenerVigilanteSenal();
+  detenerOffset = f.db.onValue(f.db.ref(f.D, ".info/serverTimeOffset"), (s) => { offsetServidor = Number(s.val()) || 0; pintarSenal(); });
+  detenerSenal = f.db.onValue(f.db.ref(f.D, `grupos/${grupo}/principal/senalEn`), (s) => {
+    const v = s.val(); senalEn = typeof v === "number" ? v : null; pintarSenal();
+  }, () => { senalEn = null; pintarSenal(); });
+  relojSenal = setInterval(pintarSenal, 15000);
+}
+
 let detenerEscucha = null;
 async function iniciar() {
   aviso("");
@@ -299,7 +344,9 @@ async function iniciar() {
       vistos.add(p.id); sessionStorage.setItem(LS.vistos, JSON.stringify([...vistos].slice(-200)));
       mostrarPago(p);
     }, (err) => { aviso("No se puede leer la Caja Remota: " + err.message); });
+    iniciarVigilanteSenal(f, grupo);
     f.db.onValue(f.db.ref(f.D, ".info/connected"), (s) => {
+      hayConexion = s.val() === true; pintarSenal();
       $("punto").classList.toggle("ok", s.val() === true);
       estado(s.val() === true ? "" : "Sin conexión con VozPant… reintentando.");
     });
@@ -308,6 +355,7 @@ async function iniciar() {
 function desvincular() {
   localStorage.removeItem(LS.grupo); sessionStorage.removeItem(LS.vistos);
   if (detenerEscucha) detenerEscucha();
+  detenerVigilanteSenal();
   detenerEscucha = null; pagos.clear(); renderHistorial(); vista("vincular"); estado("Computador desvinculado.");
 }
 
