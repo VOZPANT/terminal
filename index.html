@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VozPant · Terminal para computador</title>
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b3d3a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
 <style>
   :root { --fondo1:#0b3d3a; --fondo2:#06504f; --verde:#1fa971; --texto:#ffffff; --suave:rgba(255,255,255,.78); }
   * { box-sizing: border-box; }
@@ -54,6 +59,8 @@
   .oculto { display: none !important; }
   .pie { margin-top: 26px; font-size: 14px; color: var(--suave); }
   a { color: #bff5dc; }
+  #instalar { margin: 18px auto 0; padding: 14px 22px; border-radius: 14px; border: 0; background: #1fa971; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
+  #instalarAyuda { margin-top: 10px; font-size: 15px; color: var(--suave); }
 </style>
 </head>
 <body>
@@ -98,6 +105,11 @@
       <button id="btnDesvincular2" class="sec">Desvincular</button>
     </div>
   </section>
+
+    <div id="instalarCaja" class="oculto">
+    <button id="instalar">⬇ Instalar VozPant Terminal en este computador</button>
+    <div id="instalarAyuda">Se abre como una app, sin buscar la dirección. Después: clic derecho al icono en la barra de tareas &rsaquo; <b>Anclar a la barra de tareas</b>.</div>
+  </div>
 
   <div id="estado" class="estado"></div>
   <div id="aviso" class="estado error oculto"></div>
@@ -388,6 +400,26 @@ $("btnProbar").onclick = () => {
 if (!CONFIGURADO) aviso("Modo de prueba: todavía no está conectado a Firebase. Puedes oír la voz con «Probar voz».");
 renderHistorial();
 if (localStorage.getItem(LS.grupo)) vista("iniciar"); else vista(CONFIGURADO ? "vincular" : "escuchando");
+</script>
+<script>
+/* Instalar como app (PWA). El anclaje a la barra de tareas lo hace el usuario una vez. */
+(function () {
+  var caja = document.getElementById("instalarCaja");
+  var btn = document.getElementById("instalar");
+  var evento = null;
+  var yaApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+  if (yaApp) return;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); evento = e; caja.classList.remove("oculto");
+  });
+  btn.addEventListener("click", function () {
+    if (!evento) return;
+    evento.prompt();
+    evento.userChoice.finally(function () { evento = null; caja.classList.add("oculto"); });
+  });
+  window.addEventListener("appinstalled", function () { caja.classList.add("oculto"); });
+})();
 </script>
 </body>
 </html>
