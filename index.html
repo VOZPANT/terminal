@@ -62,6 +62,13 @@
   a { color: #bff5dc; }
   #instalar { margin: 18px auto 0; padding: 14px 22px; border-radius: 14px; border: 0; background: #1fa971; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
   #instalarAyuda { margin-top: 10px; font-size: 15px; color: var(--suave); }
+  /* Pantalla activa: más compacta para que todo quepa y el título no se corte. */
+  body.activa main { padding: 12px 24px; }
+  body.activa h1 { font-size: clamp(24px, 3vw, 34px); margin-bottom: 2px; }
+  body.activa main > .sub { font-size: 15px; margin-bottom: 12px; }
+  body.activa .tarjeta { padding: 16px 20px; }
+  body.activa #periodos { margin-top: 10px; }
+  body.activa button { font-size: 18px; padding: 12px 22px; }
 </style>
 </head>
 <body>
@@ -87,8 +94,8 @@
   <section id="escuchando" class="oculto">
     <div id="senal" class="senal oculto"></div>
     <div id="espera" class="tarjeta">
-      <div style="font-size:clamp(26px,4vw,44px);font-weight:800"><span id="punto" class="punto"></span>Terminal activa</div>
-      <div class="sub" style="margin:10px 0 0">Esperando pagos… deja esta pestaña abierta y el computador sin suspenderse.</div>
+      <div style="font-size:clamp(18px,2.4vw,24px);font-weight:700"><span id="punto" class="punto"></span>Terminal activa</div>
+      <div class="sub" style="margin:6px 0 0;font-size:15px">Esperando pagos… deja esta pestaña abierta y el computador sin suspenderse.</div>
     </div>
     <div id="pago" class="tarjeta">
       <div class="etq">PAGO RECIBIDO</div>
@@ -196,6 +203,7 @@ function mostrarPago(p, enVoz = true) {
 }
 function vista(cual) {
   for (const id of ["vincular", "iniciar", "escuchando"]) $(id).classList.toggle("oculto", id !== cual);
+  document.body.classList.toggle("activa", cual === "escuchando");
 }
 function estado(txt, error = false) {
   const e = $("estado"); e.textContent = txt || ""; e.classList.toggle("error", !!error);
