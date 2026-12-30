@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VozPant · Terminal para computador</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b3d3a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+  :root { --bg:#051f1c; --bg2:#0b3d3a; --linea:rgba(255,255,255,.10); --verde:#1fa971; --verde2:#3be08f; --texto:#f3faf7; --suave:rgba(243,250,247,.70); --tenue:rgba(243,250,247,.46); }
+  * { box-sizing: border-box; }
+  html { height: 100%; }
+  body { min-height: 100%; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--texto);
+    background: radial-gradient(1100px 520px at 12% -8%, #137066 0%, transparent 62%), linear-gradient(165deg, var(--bg2), var(--bg)); background-attachment: fixed; }
+  .app { max-width: 1180px; margin: 0 auto; padding: 18px 28px 22px; }
+  .top { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .marca { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 21px; letter-spacing: .2px; }
+  .marca img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+  .marca small { font-size: 12px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: 1.4px; padding: 3px 8px; border: 1px solid var(--linea); border-radius: 999px; }
+  .senal { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .senal.buena { background: rgba(59,224,143,.13); color: #bff5dc; border: 1px solid rgba(59,224,143,.30); }
+  .senal.mala { flex-basis: 100%; order: 3; margin-left: 0; background: #b3261e; color: #fff; border-radius: 14px; padding: 14px 18px; font-size: 17px; font-weight: 800; box-shadow: 0 0 0 3px rgba(255,255,255,.30); }
+  #chipVoz { display: none; margin-left: 0; }
+  body.activa #chipVoz { display: inline-flex; }
+  body.activa #senal { margin-left: auto; }
+  .senal.mala ~ #chipVoz { margin-left: auto; }
+  .tarjeta { background: rgba(255,255,255,.06); border: 1px solid var(--linea); border-radius: 20px; padding: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .solo { max-width: 520px; margin: 7vh auto 0; text-align: center; }
+  .solo h2 { margin: 0 0 8px; font-size: 26px; }
+  .solo p { margin: 0 0 18px; color: var(--suave); font-size: 17px; line-height: 1.45; }
+  input { font-size: 38px; letter-spacing: 12px; text-align: center; width: 100%; max-width: 360px; padding: 12px; border-radius: 14px; border: 2px solid rgba(255,255,255,.25); background: rgba(0,0,0,.28); color: #fff; outline: none; font-variant-numeric: tabular-nums; }
+  input:focus { border-color: var(--verde); }
+  button { font: inherit; cursor: pointer; color: #fff; }
+  .btn { padding: 11px 20px; border-radius: 12px; border: 1px solid var(--linea); background: rgba(255,255,255,.08); font-size: 15px; font-weight: 600; margin: 8px 4px 0; transition: background .15s; }
+  .btn:hover { background: rgba(255,255,255,.15); }
+  .btn svg { vertical-align: -3px; margin-right: 7px; }
+  .btn.p { background: var(--verde); border-color: transparent; }
+  .btn.p:hover { background: #25bd80; }
+  .btn.grande { font-size: 19px; font-weight: 700; padding: 15px 30px; border-radius: 14px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .tablero { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 20px; align-items: start; }
+  .espera { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 11px 18px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid var(--linea); font-size: 14px; color: var(--suave); text-align: left; }
+  .col-izq { display: flex; flex-direction: column; gap: 14px; }
+  .punto { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #8b9a97; }
+  .punto.ok { background: var(--verde2); box-shadow: 0 0 0 0 rgba(59,224,143,.6); animation: pulso 2s infinite; }
+  @keyframes pulso { 70% { box-shadow: 0 0 0 10px rgba(59,224,143,0); } 100% { box-shadow: 0 0 0 0 rgba(59,224,143,0); } }
+  .total { background: linear-gradient(160deg, rgba(31,169,113,.28), rgba(255,255,255,.05)); border: 1px solid rgba(59,224,143,.25); border-radius: 22px; padding: 22px 22px 18px; text-align: center; }
+  .total .rotulo { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--suave); }
+  .total .monto { font-size: clamp(44px, 6.2vw, 74px); font-weight: 800; line-height: 1.08; margin: 6px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+  .monto small { font-size: 18px; font-weight: 700; letter-spacing: 1px; color: var(--verde2); margin-left: 8px; }
+  .total .cuenta { font-size: 16px; color: var(--suave); margin-bottom: 14px; }
+  .ultimo { font-size: 14px; color: var(--tenue); margin: -6px 0 14px; min-height: 18px; }
+  .seg { display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(0,0,0,.25); border: 1px solid var(--linea); }
+  .seg button { border: 0; background: transparent; padding: 8px 20px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--suave); }
+  .seg button.activo { background: var(--verde); color: #fff; }
+  .acciones { display: flex; justify-content: center; flex-wrap: wrap; }
+  .col-der { background: rgba(255,255,255,.05); border: 1px solid var(--linea); border-radius: 22px; padding: 18px 20px 10px; }
+  .listaTitulo { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--tenue); margin-bottom: 6px; }
+  #hist { max-height: calc(100vh - 230px); min-height: 120px; overflow: auto; }
+  #hist .fila { display: grid; grid-template-columns: 78px 1fr auto auto; align-items: center; gap: 12px; padding: 13px 4px; border-top: 1px solid var(--linea); font-size: 16px; }
+  #hist .fila:first-child { border-top: 0; }
+  #hist .hora { color: var(--tenue); font-size: 14px; font-variant-numeric: tabular-nums; }
+  #hist .quien { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #hist .fila b { font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #hist .plat { font-size: 11px; font-weight: 800; letter-spacing: .8px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.14); }
+  #hist .plat.nu { background: #8a05be; }
+  #hist .plat.nequi { background: #da0081; }
+  #hist .plat.bancolombia { background: #fdda24; color: #1c1c1c; }
+  #hist .vacio { padding: 26px 4px; color: var(--tenue); text-align: center; }
+  #pago { display: none; position: fixed; inset: 0; z-index: 50; overflow: auto; text-align: center; padding: 24px;
+    background: radial-gradient(900px 500px at 50% 25%, #168a62 0%, transparent 65%), linear-gradient(165deg, #0b3d3a, #031512); animation: entra .35s ease; }
+  @keyframes entra { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+  #pago .pagoCaja { min-height: calc(100vh - 48px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #pago .etq { font-size: clamp(15px, 2vw, 20px); font-weight: 800; letter-spacing: 3px; padding: 8px 20px; border-radius: 999px; background: rgba(59,224,143,.18); color: #bff5dc; border: 1px solid rgba(59,224,143,.4); }
+  #pago .valor { font-size: clamp(72px, 17vw, 200px); font-weight: 900; line-height: 1.05; margin: 14px 0 6px; font-variant-numeric: tabular-nums; letter-spacing: -2px; word-break: break-word; }
+  #pago .nombre { font-size: clamp(24px, 4.6vw, 52px); font-weight: 700; word-break: break-word; }
+  #pago .plat { margin-top: 12px; color: var(--suave); font-size: 20px; }
+  .estado { margin-top: 14px; font-size: 16px; color: var(--suave); min-height: 22px; text-align: center; }
+  .estado.error { color: #ffd2d2; font-weight: 700; }
+  .oculto { display: none !important; }
+  .pie { margin-top: 18px; font-size: 13px; color: var(--tenue); text-align: center; }
+  a { color: #bff5dc; }
+  #instalarCaja { text-align: center; }
+  #instalar { margin: 14px auto 0; padding: 11px 20px; border-radius: 12px; border: 0; background: var(--verde); font-size: 15px; font-weight: 700; }
+  #instalarAyuda { margin-top: 8px; font-size: 13px; color: var(--suave); }
+  @media (max-width: 860px) { .tablero { grid-template-columns: 1fr; } #hist { max-height: 46vh; } .app { padding: 14px 14px 20px; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="marca"><img src="icon-192.png" alt=""><span>VozPant</span><small>Terminal</small></div>
+    <div id="senal" class="senal oculto"></div>
+    <div id="chipVoz" class="senal buena"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Voz activada</div>
+  </header>
+
+  <!-- 1. Vincular -->
+  <section id="vincular" class="tarjeta solo oculto">
+    <h2>Vincular este computador</h2>
+    <p>En el teléfono principal: <b>Configuración › Caja Remota › Soy el dueño</b> y escribe aquí el código de 6 números.</p>
+    <input id="codigo" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+    <div><button id="btnVincular" class="btn p grande">Vincular este computador</button></div>
+  </section>
+
+  <!-- 2. Iniciar (el navegador exige un clic para poder hablar) -->
+  <section id="iniciar" class="tarjeta solo oculto">
+    <h2>Todo listo</h2>
+    <p>Este computador ya está vinculado.</p>
+    <button id="btnIniciar" class="btn p grande">▶ Iniciar terminal</button>
+    <div><button id="btnDesvincular1" class="btn">Desvincular este computador</button></div>
+  </section>
+
+  <!-- 3. Escuchando -->
+  <section id="escuchando" class="tablero oculto">
+    <div id="espera" class="espera"><span id="punto" class="punto"></span>Esperando pagos en tiempo real — deja esta pestaña abierta y el computador sin suspenderse.</div>
+    <div class="col-izq">
+      <div class="total">
+        <div class="rotulo" id="rPeriodo">Hoy</div>
+        <div class="monto"><span id="rTotal">$0</span><small>COP</small></div>
+        <div class="cuenta" id="rCuenta">0 pagos</div>
+        <div class="ultimo" id="rUltimo"></div>
+        <div id="periodos" class="seg">
+          <button data-p="dia" class="activo">Día</button><button data-p="semana">Semana</button><button data-p="mes">Mes</button>
+        </div>
+      </div>
+      <div class="acciones">
+        <button id="btnProbar" class="btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Probar voz</button>
+        <button id="btnDesvincular2" class="btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Desvincular</button>
+      </div>
+    </div>
+    <div class="col-der">
+      <div class="listaTitulo">Movimientos</div>
+      <div id="hist"></div>
+    </div>
+  </section>
+
+  <div id="pago"><div class="pagoCaja">
+    <div class="etq">PAGO RECIBIDO</div>
+    <div class="valor" id="pValor"></div>
+    <div class="nombre" id="pNombre"></div>
+    <div class="plat" id="pPlat"></div>
+  </div></div>
+
+  <div id="instalarCaja" class="oculto">
+    <button id="instalar">⬇ Instalar VozPant Terminal en este computador</button>
+    <div id="instalarAyuda">Se abre como una app, sin buscar la dirección. Después: clic derecho al icono en la barra de tareas &rsaquo; <b>Anclar a la barra de tareas</b>.</div>
+  </div>
+
+  <div id="estado" class="estado"></div>
+  <div id="aviso" class="estado error oculto"></div>
+  <div class="pie">VozPant solo recibe el valor, el nombre de quien paga y la plataforma. Nunca claves, saldos ni códigos del banco.</div>
+</main>
+
+<script type="module">
+/* ------------------------------------------------------------------
+   CONFIGURACIÓN DE FIREBASE (web). Estos datos no son secretos: se
+   copian de Firebase › Configuración del proyecto › Tus apps › Web.
+   ------------------------------------------------------------------ */
+const firebaseConfig = {
+  apiKey: "AIzaSyAJPv1fTIkPvpEA6BAVyYAfAegwRe70bJU",
+  authDomain: "vozpant.firebaseapp.com",
+  databaseURL: "https://vozpant-default-rtdb.firebaseio.com",
+  projectId: "vozpant",
+  appId: "1:710084847747:web:1a7afeae358a751ffb53b6"
+};
+const CONFIGURADO = firebaseConfig.apiKey !== "PEGAR_AQUI";
+
+const $ = (id) => document.getElementById(id);
+const LS = { grupo: "vozpant_web_grupo", dispositivo: "vozpant_web_dispositivo", vistos: "vozpant_web_vistos" };
+
+/* ---------- Número a palabras (para que la voz lea "diez mil", no "10.000") ---------- */
+const UN = ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+const DEC = ["","","","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"];
+const CEN = ["","ciento","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"];
+function menosDeMil(n) {
+  if (n === 0) return "";
+  if (n === 100) return "cien";
+  const c = Math.floor(n / 100), r = n % 100, partes = [];
+  if (c) partes.push(CEN[c]);
+  if (r) {
+    if (r < 30) partes.push(UN[r]);
+    else { const d = Math.floor(r / 10), u = r % 10; partes.push(u ? DEC[d] + " y " + UN[u] : DEC[d]); }
+  }
+  return partes.join(" ");
+}
+const apocope = (t) => t.replace(/veintiuno$/, "veintiún").replace(/uno$/, "un");
+function numeroAPalabras(n) {
+  n = Math.floor(Number(n) || 0);
+  if (n === 0) return "cero";
+  if (n < 0) return "menos " + numeroAPalabras(-n);
+  const millones = Math.floor(n / 1e6), miles = Math.floor((n % 1e6) / 1000), resto = n % 1000, p = [];
+  if (millones) {
+    if (millones === 1) p.push("un millón");
+    else p.push(apocope(numeroAPalabras(millones)) + " millones");
+  }
+  if (miles) p.push(miles === 1 ? "mil" : apocope(menosDeMil(miles)) + " mil");
+  if (resto) p.push(menosDeMil(resto));
+  let t = p.join(" ");
+  if (n % 1e6 === 0 && millones) t += " de";
+  return t;
+}
+window.__numeroAPalabras = numeroAPalabras; // para pruebas
+
+/* ---------- Voz ---------- */
+let vozLista = false, vozEs = null;
+function elegirVoz() {
+  const voces = speechSynthesis.getVoices();
+  vozEs = voces.find(v => /^es[-_]CO/i.test(v.lang)) || voces.find(v => /^es[-_](MX|US|419)/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang)) || null;
+}
+if ("speechSynthesis" in window) { speechSynthesis.onvoiceschanged = elegirVoz; elegirVoz(); }
+function hablar(texto) {
+  if (!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = vozEs ? vozEs.lang : "es-CO"; if (vozEs) u.voice = vozEs; u.rate = 0.95; u.volume = 1;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function pagoEnVoz(valor) { return "Pago recibido por " + numeroAPalabras(valor) + " pesos."; }
+
+/* ---------- Pantalla ---------- */
+const pesos = (n) => "$" + Number(n).toLocaleString("es-CO");
+let temporizador = null;
+function mostrarPago(p, enVoz = true) {
+  $("pValor").textContent = pesos(p.valor);
+  $("pNombre").textContent = p.nombre || "";
+  $("pPlat").textContent = p.plataforma ? "vía " + p.plataforma : "";
+  $("espera").style.display = "none"; $("pago").style.display = "block";
+  if (enVoz) hablar(pagoEnVoz(p.valor));
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => { $("pago").style.display = "none"; $("espera").style.display = "block"; }, 15000);
+}
+function vista(cual) {
+  for (const id of ["vincular", "iniciar", "escuchando"]) $(id).classList.toggle("oculto", id !== cual);
+  document.body.classList.toggle("activa", cual === "escuchando");
+}
+function estado(txt, error = false) {
+  const e = $("estado"); e.textContent = txt || ""; e.classList.toggle("error", !!error);
+}
+function aviso(txt) { const a = $("aviso"); a.textContent = txt || ""; a.classList.toggle("oculto", !txt); }
+
+/* ---------- Historial: Día · Semana (desde el lunes) · Mes (desde el día 1) ---------- */
+const pagos = new Map();
+let periodo = "dia";
+const NOMBRE_PERIODO = { dia: "Hoy", semana: "Esta semana", mes: "Este mes" };
+function inicioPeriodo(per, ahora = new Date()) {
+  const d = new Date(ahora); d.setHours(0, 0, 0, 0);
+  if (per === "semana") d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  if (per === "mes") d.setDate(1);
+  return d.getTime();
+}
+window.__inicioPeriodo = inicioPeriodo; // para pruebas
+function renderHistorial() {
+  const desde = inicioPeriodo(periodo);
+  const lista = [...pagos.values()].filter(p => (p.fecha || 0) >= desde).sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
+  const total = lista.reduce((s, p) => s + (Number(p.valor) || 0), 0);
+  $("rPeriodo").textContent = NOMBRE_PERIODO[periodo];
+  $("rTotal").textContent = pesos(total);
+  $("rCuenta").textContent = lista.length + (lista.length === 1 ? " pago recibido" : " pagos recibidos");
+  actualizarUltimo();
+  const cont = $("hist"); cont.textContent = "";
+  if (!lista.length) { const v = document.createElement("div"); v.className = "vacio"; v.textContent = "No hay pagos en este periodo."; cont.appendChild(v); }
+  for (const p of lista.slice(0, 300)) {
+    const f = new Date(p.fecha || 0);
+    const hora = f.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+    const cuando = periodo === "dia" ? hora : f.toLocaleDateString("es-CO", { day: "2-digit", month: "2-digit" }) + " " + hora;
+    const fila = document.createElement("div"); fila.className = "fila";
+    const cHora = document.createElement("span"); cHora.className = "hora"; cHora.textContent = cuando;
+    const cQuien = document.createElement("span"); cQuien.className = "quien"; cQuien.textContent = p.nombre || "";
+    const cPlat = document.createElement("span");
+    const clavePlat = String(p.plataforma || "").toLowerCase();
+    cPlat.className = "plat" + (["nu", "nequi", "bancolombia"].includes(clavePlat) ? " " + clavePlat : "");
+    cPlat.textContent = p.plataforma || "";
+    if (!p.plataforma) cPlat.style.display = "none";
+    const der = document.createElement("b"); der.textContent = pesos(p.valor);
+    fila.append(cHora, cQuien, cPlat, der); cont.appendChild(fila);
+  }
+  document.querySelectorAll("#periodos button").forEach(b => b.classList.toggle("activo", b.dataset.p === periodo));
+}
+let renderPendiente = false;
+function pedirRender() { if (renderPendiente) return; renderPendiente = true; setTimeout(() => { renderPendiente = false; renderHistorial(); }, 60); }
+setInterval(renderHistorial, 60000);   // cambia de día/semana/mes solo
+document.querySelectorAll("#periodos button").forEach(b => b.onclick = () => { periodo = b.dataset.p; renderHistorial(); });
+
+/* ---------- Mantener la pantalla encendida ---------- */
+let wake = null;
+async function pantallaEncendida() { try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (_) {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !$("escuchando").classList.contains("oculto")) pantallaEncendida(); });
+
+/* ---------- Firebase ---------- */
+let fb = null;
+async function cargarFirebase() {
+  if (fb) return fb;
+  const V = "10.14.1", base = `https://www.gstatic.com/firebasejs/${V}/`;
+  const [app, auth, db] = await Promise.all([
+    import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-database.js")
+  ]);
+  const a = app.initializeApp(firebaseConfig);
+  fb = { app, auth, db, A: auth.getAuth(a), D: db.getDatabase(a) };
+  return fb;
+}
+async function sesion() {
+  const f = await cargarFirebase();
+  if (f.A.currentUser) return f.A.currentUser;
+  await new Promise((res) => { const off = f.auth.onAuthStateChanged(f.A, () => { off(); res(); }); });
+  if (f.A.currentUser) return f.A.currentUser;
+  return (await f.auth.signInAnonymously(f.A)).user;
+}
+function dispositivoId() {
+  let id = localStorage.getItem(LS.dispositivo);
+  if (!id) { id = "web-" + crypto.randomUUID(); localStorage.setItem(LS.dispositivo, id); }
+  return id;
+}
+
+async function vincular() {
+  aviso("");
+  if (!CONFIGURADO) { aviso("Falta la configuración de Firebase en esta página."); return; }
+  const codigo = $("codigo").value.replace(/\D/g, "");
+  if (codigo.length !== 6) { aviso("Escribe los 6 números del código."); return; }
+  $("btnVincular").disabled = true; estado("Vinculando…");
+  try {
+    const f = await cargarFirebase(), user = await sesion();
+    const ref = f.db.ref(f.D, "vinculaciones/" + codigo);
+    const snap = await f.db.get(ref);
+    if (!snap.exists()) { aviso("Ese código no existe o ya venció."); return; }
+    const v = snap.val();
+    if (!v.grupoId) { aviso("El código no es válido."); return; }
+    if (Date.now() > (v.venceEn || 0)) { aviso("El código venció. Genera uno nuevo en el teléfono principal."); return; }
+    await f.db.set(f.db.ref(f.D, `grupos/${v.grupoId}/miembros/${user.uid}`), {
+      rol: "TERMINAL", deviceId: dispositivoId(), vinculadoEn: Date.now(), codigo
+    });
+    try { await f.db.remove(ref); } catch (_) {}   // el código es de un solo uso
+    localStorage.setItem(LS.grupo, v.grupoId);
+    estado(""); await iniciar();
+  } catch (e) {
+    aviso("No se pudo vincular: " + (e && e.message ? e.message : e));
+  } finally { $("btnVincular").disabled = false; if ($("estado").textContent === "Vinculando…") estado(""); }
+}
+
+/* ---------- Señal del teléfono del titular ---------- */
+// El teléfono principal escribe su hora (del servidor) cada minuto. Si deja de
+// llegar por más de este tiempo, se avisa en rojo (el teléfono se durmió o
+// VozPant se cerró) y los pagos pueden llegar tarde.
+const LIMITE_SENAL_S = 180;
+let senalEn = null, offsetServidor = 0, hayConexion = true, relojSenal = null, detenerSenal = null, detenerOffset = null;
+function textoTiempo(seg) {
+  const min = Math.floor(seg / 60);
+  if (min < 1) return "menos de 1 minuto";
+  if (min < 60) return min + (min === 1 ? " minuto" : " minutos");
+  const h = Math.floor(min / 60);
+  return h + (h === 1 ? " hora" : " horas");
+}
+function pintarSenal() {
+  const b = $("senal");
+  // Sin dato (versión anterior de la app) o sin internet en este computador: no se acusa al teléfono.
+  if (senalEn == null || !hayConexion) { b.classList.add("oculto"); return; }
+  const seg = Math.max(0, Math.round((Date.now() + offsetServidor - senalEn) / 1000));
+  b.classList.remove("oculto");
+  if (seg > LIMITE_SENAL_S) {
+    b.className = "senal mala";
+    b.textContent = "⚠ Sin señal del teléfono del titular hace " + textoTiempo(seg) + ". Los pagos pueden llegar tarde: pídele que encienda la pantalla de su teléfono.";
+  } else {
+    b.className = "senal buena";
+    b.textContent = "✓ Teléfono del titular conectado";
+  }
+}
+function detenerVigilanteSenal() {
+  if (detenerSenal) detenerSenal(); if (detenerOffset) detenerOffset();
+  detenerSenal = detenerOffset = null; clearInterval(relojSenal); relojSenal = null;
+  senalEn = null; $("senal").classList.add("oculto");
+}
+function iniciarVigilanteSenal(f, grupo) {
+  detenerVigilanteSenal();
+  detenerOffset = f.db.onValue(f.db.ref(f.D, ".info/serverTimeOffset"), (s) => { offsetServidor = Number(s.val()) || 0; pintarSenal(); });
+  detenerSenal = f.db.onValue(f.db.ref(f.D, `grupos/${grupo}/principal/senalEn`), (s) => {
+    const v = s.val(); senalEn = typeof v === "number" ? v : null; pintarSenal();
+  }, () => { senalEn = null; pintarSenal(); });
+  relojSenal = setInterval(pintarSenal, 15000);
+}
+
+let detenerEscucha = null;
+async function iniciar() {
+  aviso("");
+  hablar(" ");  // “desbloquea” la voz con este clic
+  const grupo = localStorage.getItem(LS.grupo);
+  if (!grupo) { vista("vincular"); return; }
+  if (!CONFIGURADO) { aviso("Falta la configuración de Firebase en esta página."); return; }
+  try {
+    const f = await cargarFirebase(); await sesion();
+    vista("escuchando"); estado("Conectando…"); pantallaEncendida();
+    const inicio = Date.now();
+    if (detenerEscucha) detenerEscucha();
+    pagos.clear(); renderHistorial();
+    // Trae el historial desde el inicio de la semana o del mes (el que sea más antiguo).
+    const desdeHistorial = Math.min(inicioPeriodo("semana"), inicioPeriodo("mes"));
+    const consulta = f.db.query(f.db.ref(f.D, `grupos/${grupo}/pagos`), f.db.orderByChild("fecha"), f.db.startAt(desdeHistorial));
+    const vistos = new Set(JSON.parse(sessionStorage.getItem(LS.vistos) || "[]"));
+    detenerEscucha = f.db.onChildAdded(consulta, (snap) => {
+      const p = snap.val(); if (!p || !p.id || pagos.has(p.id)) return;
+      pagos.set(p.id, p); pedirRender();
+      // Los pagos anteriores a abrir la página solo van al historial, sin voz.
+      if ((p.fecha || 0) < inicio - 5000 || vistos.has(p.id)) return;
+      vistos.add(p.id); sessionStorage.setItem(LS.vistos, JSON.stringify([...vistos].slice(-200)));
+      mostrarPago(p);
+    }, (err) => { aviso("No se puede leer la Caja Remota: " + err.message); });
+    iniciarVigilanteSenal(f, grupo);
+    f.db.onValue(f.db.ref(f.D, ".info/connected"), (s) => {
+      hayConexion = s.val() === true; pintarSenal();
+      $("punto").classList.toggle("ok", s.val() === true);
+      estado(s.val() === true ? "" : "Sin conexión con VozPant… reintentando.");
+    });
+  } catch (e) { aviso("No se pudo iniciar: " + (e && e.message ? e.message : e)); }
+}
+function desvincular() {
+  localStorage.removeItem(LS.grupo); sessionStorage.removeItem(LS.vistos);
+  if (detenerEscucha) detenerEscucha();
+  detenerVigilanteSenal();
+  detenerEscucha = null; pagos.clear(); renderHistorial(); vista("vincular"); estado("Computador desvinculado.");
+}
+
+/* ---------- Botones ---------- */
+$("btnVincular").onclick = vincular;
+$("codigo").addEventListener("keydown", (e) => { if (e.key === "Enter") vincular(); });
+$("btnIniciar").onclick = iniciar;
+$("btnDesvincular1").onclick = desvincular;
+$("btnDesvincular2").onclick = desvincular;
+$("btnProbar").onclick = () => {
+  // La prueba NO se guarda ni suma al historial: solo prueba el sonido.
+  const ultimo = [...pagos.values()].filter(x => x.fecha).sort((a, b) => b.fecha - a.fecha)[0];
+  if (ultimo) {
+    $("pValor").textContent = pesos(ultimo.valor);
+    $("pNombre").textContent = "PRUEBA DE SONIDO · último pago: " + (ultimo.nombre || "");
+    $("pPlat").textContent = "No se suma al historial";
+    hablar("Prueba de sonido. VozPant está escuchando pagos. El último pago fue de " + numeroAPalabras(ultimo.valor) + " pesos.");
+  } else {
+    $("pValor").textContent = "🔊";
+    $("pNombre").textContent = "PRUEBA DE SONIDO";
+    $("pPlat").textContent = "VozPant está escuchando pagos";
+    hablar("Prueba de sonido. VozPant está escuchando pagos.");
+  }
+  $("espera").style.display = "none"; $("pago").style.display = "block";
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => { $("pago").style.display = "none"; $("espera").style.display = "block"; }, 8000);
+};
+
+/* ---------- Arranque ---------- */
+if (!CONFIGURADO) aviso("Modo de prueba: todavía no está conectado a Firebase. Puedes oír la voz con «Probar voz».");
+renderHistorial();
+if (localStorage.getItem(LS.grupo)) vista("iniciar"); else vista(CONFIGURADO ? "vincular" : "escuchando");
+
+function actualizarUltimo() {
+  const el = $("rUltimo"); if (!el) return;
+  let ult = 0; pagos.forEach(p => { const t = Number(p.fecha) || 0; if (t > ult) ult = t; });
+  if (!ult) { el.textContent = "Aún no hay pagos"; return; }
+  const m = Math.max(0, Math.floor((Date.now() - ult) / 60000));
+  el.textContent = "Último pago hace " + (m < 1 ? "menos de 1 min" : m < 60 ? m + " min" : m < 1440 ? Math.floor(m / 60) + " h" : Math.floor(m / 1440) + (m < 2880 ? " día" : " días"));
+}
+setInterval(actualizarUltimo, 30000);
+
+/* Vista de demostración (sin Firebase ni voz): ?demo=1 muestra el tablero con datos de ejemplo; ?demo=1&pago=1 muestra el aviso de pago. */
+if (new URLSearchParams(location.search).get("demo") === "1") {
+  const ahoraDemo = Date.now();
+  [["Pago Bre-B", "NEQUI", 3000, 5], ["EDWARDO MARLON PINZON", "NU", 3, 65], ["GLORIA PATRICIA RAMIREZ", "BANCOLOMBIA", 30000, 120], ["SARA DANIELA OJEDA DIAZ", "NU", 220000, 300]].forEach((x, i) => pagos.set("demo" + i, { id: "demo" + i, nombre: x[0], plataforma: x[1], valor: x[2], fecha: ahoraDemo - x[3] * 60000 }));
+  vista("escuchando"); $("punto").classList.add("ok"); renderHistorial();
+  const sgDemo = $("senal"); sgDemo.className = "senal buena"; sgDemo.textContent = "✓ Teléfono del titular conectado";
+  if (new URLSearchParams(location.search).get("pago") === "1") mostrarPago({ valor: 15000, nombre: "GLORIA PATRICIA RAMIREZ", plataforma: "BANCOLOMBIA" }, false);
+}
+</script>
+<script>
+/* Instalar como app (PWA). El anclaje a la barra de tareas lo hace el usuario una vez. */
+(function () {
+  var caja = document.getElementById("instalarCaja");
+  var btn = document.getElementById("instalar");
+  var evento = null;
+  var yaApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+  if (yaApp) return;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); evento = e; caja.classList.remove("oculto");
+  });
+  btn.addEventListener("click", function () {
+    if (!evento) return;
+    evento.prompt();
+    evento.userChoice.finally(function () { evento = null; caja.classList.add("oculto"); });
+  });
+  window.addEventListener("appinstalled", function () { caja.classList.add("oculto"); });
+})();
+</script>
+</body>
+</html>
