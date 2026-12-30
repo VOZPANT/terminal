@@ -102,12 +102,13 @@
   #hist::-webkit-scrollbar { width: 10px; }
   #hist::-webkit-scrollbar-track { background: rgba(255,255,255,.06); border-radius: 8px; }
   #hist::-webkit-scrollbar-thumb { background: rgba(59,224,143,.55); border-radius: 8px; }
-  #hist .fila { grid-template-columns: 96px 1fr auto auto; padding: 16px 6px; font-size: 19px; }
+  #hist .fila { grid-template-columns: 138px 1fr auto auto; padding: 16px 6px; font-size: 19px; }
   #hist .fila b { font-size: 24px; }
   #hist .fila.nuevo { margin: 2px 0 8px; padding: 20px 18px; border: 1px solid rgba(59,224,143,.35); border-radius: 18px; background: linear-gradient(160deg, rgba(31,169,113,.30), rgba(255,255,255,.04)); font-size: 26px; font-weight: 700; }
   #hist .fila.nuevo b { font-size: 40px; font-weight: 900; }
   #hist .fila.nuevo .hora { font-size: 15px; color: var(--verde2); font-weight: 700; }
   .acciones { margin-top: 12px; }
+  #hist .hora { white-space: nowrap; }
   .btnTop { margin: 0 0 0 4px; padding: 8px 16px; font-size: 14px; }
   body:not(.activa) #btnDesvincular2 { display: none; }
   @media (max-width: 860px) { .tablero { grid-template-columns: 1fr; } #hist { max-height: 46vh; } .app { padding: 14px 14px 20px; } }
