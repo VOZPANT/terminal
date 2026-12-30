@@ -11,110 +11,158 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
-  :root { --fondo1:#0b3d3a; --fondo2:#06504f; --verde:#1fa971; --texto:#ffffff; --suave:rgba(255,255,255,.78); }
+  :root { --bg:#051f1c; --bg2:#0b3d3a; --linea:rgba(255,255,255,.10); --verde:#1fa971; --verde2:#3be08f; --texto:#f3faf7; --suave:rgba(243,250,247,.70); --tenue:rgba(243,250,247,.46); }
   * { box-sizing: border-box; }
   html { height: 100%; }
-  body { min-height: 100%; margin: 0; }
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    color: var(--texto);
-    background: linear-gradient(160deg, var(--fondo1), var(--fondo2));
-    display: flex; align-items: center; justify-content: center; text-align: center;
-  }
-  main { width: min(920px, 94vw); padding: 24px; }
-  h1 { font-size: clamp(34px, 6vw, 64px); margin: 0 0 6px; letter-spacing: .5px; }
-  .sub { color: var(--suave); font-size: clamp(16px, 2.2vw, 22px); margin-bottom: 28px; }
-  .tarjeta { background: rgba(255,255,255,.08); border-radius: 22px; padding: 28px; }
-  input {
-    font-size: 40px; letter-spacing: 12px; text-align: center; width: 100%; max-width: 420px;
-    padding: 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,.35);
-    background: rgba(0,0,0,.25); color: #fff; outline: none;
-  }
+  body { min-height: 100%; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--texto);
+    background: radial-gradient(1100px 520px at 12% -8%, #137066 0%, transparent 62%), linear-gradient(165deg, var(--bg2), var(--bg)); background-attachment: fixed; }
+  .app { max-width: 1180px; margin: 0 auto; padding: 18px 28px 22px; }
+  .top { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .marca { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 21px; letter-spacing: .2px; }
+  .marca img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+  .marca small { font-size: 12px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: 1.4px; padding: 3px 8px; border: 1px solid var(--linea); border-radius: 999px; }
+  .senal { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .senal.buena { background: rgba(59,224,143,.13); color: #bff5dc; border: 1px solid rgba(59,224,143,.30); }
+  .senal.mala { flex-basis: 100%; order: 3; margin-left: 0; background: #b3261e; color: #fff; border-radius: 14px; padding: 14px 18px; font-size: 17px; font-weight: 800; box-shadow: 0 0 0 3px rgba(255,255,255,.30); }
+  #chipVoz { display: none; margin-left: 0; }
+  body.activa #chipVoz { display: inline-flex; }
+  body.activa #senal { margin-left: auto; }
+  .senal.mala ~ #chipVoz { margin-left: auto; }
+  .tarjeta { background: rgba(255,255,255,.06); border: 1px solid var(--linea); border-radius: 20px; padding: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .solo { max-width: 520px; margin: 7vh auto 0; text-align: center; }
+  .solo h2 { margin: 0 0 8px; font-size: 26px; }
+  .solo p { margin: 0 0 18px; color: var(--suave); font-size: 17px; line-height: 1.45; }
+  input { font-size: 38px; letter-spacing: 12px; text-align: center; width: 100%; max-width: 360px; padding: 12px; border-radius: 14px; border: 2px solid rgba(255,255,255,.25); background: rgba(0,0,0,.28); color: #fff; outline: none; font-variant-numeric: tabular-nums; }
   input:focus { border-color: var(--verde); }
-  button {
-    font-size: 22px; font-weight: 700; padding: 16px 28px; margin: 10px 6px 0;
-    border-radius: 999px; border: 0; cursor: pointer; background: var(--verde); color: #fff;
-  }
-  button.sec { background: rgba(255,255,255,.16); }
+  button { font: inherit; cursor: pointer; color: #fff; }
+  .btn { padding: 11px 20px; border-radius: 12px; border: 1px solid var(--linea); background: rgba(255,255,255,.08); font-size: 15px; font-weight: 600; margin: 8px 4px 0; transition: background .15s; }
+  .btn:hover { background: rgba(255,255,255,.15); }
+  .btn svg { vertical-align: -3px; margin-right: 7px; }
+  .btn.p { background: var(--verde); border-color: transparent; }
+  .btn.p:hover { background: #25bd80; }
+  .btn.grande { font-size: 19px; font-weight: 700; padding: 15px 30px; border-radius: 14px; }
   button:disabled { opacity: .5; cursor: default; }
-  .estado { margin-top: 18px; font-size: 18px; color: var(--suave); min-height: 26px; }
+  .tablero { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 20px; align-items: start; }
+  .espera { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 11px 18px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid var(--linea); font-size: 14px; color: var(--suave); text-align: left; }
+  .col-izq { display: flex; flex-direction: column; gap: 14px; }
+  .punto { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #8b9a97; }
+  .punto.ok { background: var(--verde2); box-shadow: 0 0 0 0 rgba(59,224,143,.6); animation: pulso 2s infinite; }
+  @keyframes pulso { 70% { box-shadow: 0 0 0 10px rgba(59,224,143,0); } 100% { box-shadow: 0 0 0 0 rgba(59,224,143,0); } }
+  .total { background: linear-gradient(160deg, rgba(31,169,113,.28), rgba(255,255,255,.05)); border: 1px solid rgba(59,224,143,.25); border-radius: 22px; padding: 22px 22px 18px; text-align: center; }
+  .total .rotulo { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--suave); }
+  .total .monto { font-size: clamp(44px, 6.2vw, 74px); font-weight: 800; line-height: 1.08; margin: 6px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+  .monto small { font-size: 18px; font-weight: 700; letter-spacing: 1px; color: var(--verde2); margin-left: 8px; }
+  .total .cuenta { font-size: 16px; color: var(--suave); margin-bottom: 14px; }
+  .ultimo { font-size: 14px; color: var(--tenue); margin: -6px 0 14px; min-height: 18px; }
+  .seg { display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(0,0,0,.25); border: 1px solid var(--linea); }
+  .seg button { border: 0; background: transparent; padding: 8px 20px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--suave); }
+  .seg button.activo { background: var(--verde); color: #fff; }
+  .acciones { display: flex; justify-content: center; flex-wrap: wrap; }
+  .col-der { background: rgba(255,255,255,.05); border: 1px solid var(--linea); border-radius: 22px; padding: 18px 20px 10px; }
+  .listaTitulo { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--tenue); margin-bottom: 6px; }
+  #hist { max-height: calc(100vh - 230px); min-height: 120px; overflow: auto; }
+  #hist .fila { display: grid; grid-template-columns: 78px 1fr auto auto; align-items: center; gap: 12px; padding: 13px 4px; border-top: 1px solid var(--linea); font-size: 16px; }
+  #hist .fila:first-child { border-top: 0; }
+  #hist .hora { color: var(--tenue); font-size: 14px; font-variant-numeric: tabular-nums; }
+  #hist .quien { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #hist .fila b { font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #hist .plat { font-size: 11px; font-weight: 800; letter-spacing: .8px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.14); }
+  #hist .plat.nu { background: #8a05be; }
+  #hist .plat.nequi { background: #da0081; }
+  #hist .plat.bancolombia { background: #fdda24; color: #1c1c1c; }
+  #hist .vacio { padding: 26px 4px; color: var(--tenue); text-align: center; }
+  #pago { display: none; position: fixed; inset: 0; z-index: 50; overflow: auto; text-align: center; padding: 24px;
+    background: radial-gradient(900px 500px at 50% 25%, #168a62 0%, transparent 65%), linear-gradient(165deg, #0b3d3a, #031512); animation: entra .35s ease; }
+  @keyframes entra { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+  #pago .pagoCaja { min-height: calc(100vh - 48px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #pago .etq { font-size: clamp(15px, 2vw, 20px); font-weight: 800; letter-spacing: 3px; padding: 8px 20px; border-radius: 999px; background: rgba(59,224,143,.18); color: #bff5dc; border: 1px solid rgba(59,224,143,.4); }
+  #pago .valor { font-size: clamp(72px, 17vw, 200px); font-weight: 900; line-height: 1.05; margin: 14px 0 6px; font-variant-numeric: tabular-nums; letter-spacing: -2px; word-break: break-word; }
+  #pago .nombre { font-size: clamp(24px, 4.6vw, 52px); font-weight: 700; word-break: break-word; }
+  #pago .plat { margin-top: 12px; color: var(--suave); font-size: 20px; }
+  .estado { margin-top: 14px; font-size: 16px; color: var(--suave); min-height: 22px; text-align: center; }
   .estado.error { color: #ffd2d2; font-weight: 700; }
-  .punto { display:inline-block; width:12px; height:12px; border-radius:50%; background:#888; margin-right:8px; vertical-align:middle; }
-  .punto.ok { background:#3be08f; }
-  #pago { display: none; }
-  #pago .etq { font-size: clamp(22px, 4vw, 40px); font-weight: 800; letter-spacing: 2px; }
-  #pago .valor { font-size: clamp(64px, 16vw, 190px); font-weight: 900; line-height: 1.05; margin: 8px 0; }
-  #pago .nombre { font-size: clamp(26px, 5vw, 56px); font-weight: 700; word-break: break-word; }
-  #pago .plat { margin-top: 10px; color: var(--suave); font-size: 20px; }
-  #periodos { margin-top: 18px; }
-  #periodos button { font-size: 18px; padding: 10px 22px; margin: 4px; background: rgba(255,255,255,.16); }
-  #periodos button.activo { background: var(--verde); }
-  #resumen { margin-top: 10px; font-size: clamp(20px, 3vw, 30px); font-weight: 800; }
-  #hist { margin-top: 10px; text-align: left; font-size: 18px; color: var(--suave); max-height: 30vh; overflow: auto; }
-  #hist .fila { display: flex; justify-content: space-between; gap: 12px; padding: 6px 2px; border-top: 1px solid rgba(255,255,255,.14); }
-  #hist .fila b { color: #fff; white-space: nowrap; }
-  #hist .vacio { padding: 10px 2px; }
-  .senal { margin: 0 0 16px; padding: 16px 20px; border-radius: 16px; font-size: clamp(18px, 2.6vw, 26px); font-weight: 800; }
-  .senal.buena { background: rgba(59,224,143,.16); color: #bff5dc; font-size: 16px; font-weight: 600; padding: 8px 14px; }
-  .senal.mala { background: #b3261e; color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
   .oculto { display: none !important; }
-  .pie { margin-top: 26px; font-size: 14px; color: var(--suave); }
+  .pie { margin-top: 18px; font-size: 13px; color: var(--tenue); text-align: center; }
   a { color: #bff5dc; }
-  #instalar { margin: 18px auto 0; padding: 14px 22px; border-radius: 14px; border: 0; background: #1fa971; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
-  #instalarAyuda { margin-top: 10px; font-size: 15px; color: var(--suave); }
-  /* Pantalla activa: más compacta para que todo quepa y el título no se corte. */
-  body.activa main { padding: 12px 24px; }
-  body.activa h1 { font-size: clamp(24px, 3vw, 34px); margin-bottom: 2px; }
-  body.activa main > .sub { font-size: 15px; margin-bottom: 12px; }
-  body.activa .tarjeta { padding: 16px 20px; }
-  body.activa #periodos { margin-top: 10px; }
-  body.activa button { font-size: 18px; padding: 12px 22px; }
+  #instalarCaja { text-align: center; }
+  #instalar { margin: 14px auto 0; padding: 11px 20px; border-radius: 12px; border: 0; background: var(--verde); font-size: 15px; font-weight: 700; }
+  #instalarAyuda { margin-top: 8px; font-size: 13px; color: var(--suave); }
+  .tablero { grid-template-columns: 1.7fr 1fr; }
+  .col-lista { background: rgba(255,255,255,.06); border: 1px solid var(--linea); border-radius: 22px; padding: 18px 22px 12px; }
+  .col-tot { display: flex; flex-direction: column; }
+  .col-tot .listaTitulo { padding-left: 4px; }
+  #periodos { display: flex; flex-direction: column; gap: 8px; }
+  .tot { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "l m" "c m"; align-items: center; text-align: left; gap: 0 10px; padding: 11px 16px; border-radius: 14px; border: 1px solid var(--linea); background: rgba(255,255,255,.05); }
+  .tot:hover { background: rgba(255,255,255,.10); }
+  .tot.activo { border-color: rgba(59,224,143,.45); background: rgba(31,169,113,.18); }
+  .tl { grid-area: l; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--suave); }
+  .tc { grid-area: c; font-size: 13px; color: var(--tenue); }
+  .tm { grid-area: m; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #hist { max-height: calc(100vh - 210px); min-height: 160px; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: rgba(59,224,143,.55) rgba(255,255,255,.08); }
+  #hist::-webkit-scrollbar { width: 10px; }
+  #hist::-webkit-scrollbar-track { background: rgba(255,255,255,.06); border-radius: 8px; }
+  #hist::-webkit-scrollbar-thumb { background: rgba(59,224,143,.55); border-radius: 8px; }
+  #hist .fila { grid-template-columns: 96px 1fr auto auto; padding: 16px 6px; font-size: 19px; }
+  #hist .fila b { font-size: 24px; }
+  #hist .fila.nuevo { margin: 2px 0 8px; padding: 20px 18px; border: 1px solid rgba(59,224,143,.35); border-radius: 18px; background: linear-gradient(160deg, rgba(31,169,113,.30), rgba(255,255,255,.04)); font-size: 26px; font-weight: 700; }
+  #hist .fila.nuevo b { font-size: 40px; font-weight: 900; }
+  #hist .fila.nuevo .hora { font-size: 15px; color: var(--verde2); font-weight: 700; }
+  .acciones { margin-top: 12px; }
+  .btnTop { margin: 0 0 0 4px; padding: 8px 16px; font-size: 14px; }
+  body:not(.activa) #btnDesvincular2 { display: none; }
+  @media (max-width: 860px) { .tablero { grid-template-columns: 1fr; } #hist { max-height: 46vh; } .app { padding: 14px 14px 20px; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>VozPant</h1>
-  <div class="sub">Terminal para computador</div>
+<main class="app">
+  <header class="top">
+    <div class="marca"><img src="icon-192.png" alt=""><span>VozPant</span><small>Terminal</small></div>
+    <button id="btnDesvincular2" class="btn btnTop"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Desvincular</button>
+    <div id="senal" class="senal oculto"></div>
+    <div id="chipVoz" class="senal buena"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Voz activada</div>
+  </header>
 
   <!-- 1. Vincular -->
-  <section id="vincular" class="tarjeta oculto">
-    <p style="font-size:20px;margin-top:0">En el teléfono principal: <b>Configuración › Caja Remota › Soy el dueño</b> y escribe aquí el código de 6 números.</p>
+  <section id="vincular" class="tarjeta solo oculto">
+    <h2>Vincular este computador</h2>
+    <p>En el teléfono principal: <b>Configuración › Caja Remota › Soy el dueño</b> y escribe aquí el código de 6 números.</p>
     <input id="codigo" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
-    <div><button id="btnVincular">Vincular este computador</button></div>
+    <div><button id="btnVincular" class="btn p grande">Vincular este computador</button></div>
   </section>
 
   <!-- 2. Iniciar (el navegador exige un clic para poder hablar) -->
-  <section id="iniciar" class="tarjeta oculto">
-    <p style="font-size:22px;margin-top:0">Este computador ya está vinculado.</p>
-    <button id="btnIniciar">▶ Iniciar terminal</button>
-    <div><button id="btnDesvincular1" class="sec">Desvincular este computador</button></div>
+  <section id="iniciar" class="tarjeta solo oculto">
+    <h2>Todo listo</h2>
+    <p>Este computador ya está vinculado.</p>
+    <button id="btnIniciar" class="btn p grande">▶ Iniciar terminal</button>
+    <div><button id="btnDesvincular1" class="btn">Desvincular este computador</button></div>
   </section>
 
   <!-- 3. Escuchando -->
-  <section id="escuchando" class="oculto">
-    <div id="senal" class="senal oculto"></div>
-    <div id="espera" class="tarjeta">
-      <div style="font-size:clamp(18px,2.4vw,24px);font-weight:700"><span id="punto" class="punto"></span>Terminal activa</div>
-      <div class="sub" style="margin:6px 0 0;font-size:15px">Esperando pagos… deja esta pestaña abierta y el computador sin suspenderse.</div>
+  <section id="escuchando" class="tablero oculto">
+    <div id="espera" class="espera"><span id="punto" class="punto"></span>Esperando pagos en tiempo real — deja esta pestaña abierta y el computador sin suspenderse.</div>
+    <div class="col-lista">
+      <div class="listaTitulo">Últimos pagos</div>
+      <div id="hist"></div>
     </div>
-    <div id="pago" class="tarjeta">
-      <div class="etq">PAGO RECIBIDO</div>
-      <div class="valor" id="pValor"></div>
-      <div class="nombre" id="pNombre"></div>
-      <div class="plat" id="pPlat"></div>
-    </div>
-    <div id="periodos">
-      <button data-p="dia" class="activo">Día</button><button data-p="semana">Semana</button><button data-p="mes">Mes</button>
-    </div>
-    <div id="resumen"></div>
-    <div id="hist"></div>
-    <div>
-      <button id="btnProbar" class="sec">🔊 Probar voz</button>
-      <button id="btnDesvincular2" class="sec">Desvincular</button>
+    <div class="col-tot">
+      <div class="listaTitulo">Totales</div>
+      <div id="periodos"><button data-p="dia" class="tot activo"><span class="tl">Hoy</span><span class="tm" id="tm-dia">$0</span><span class="tc" id="tc-dia"></span></button><button data-p="semana" class="tot"><span class="tl">Esta semana</span><span class="tm" id="tm-semana">$0</span><span class="tc" id="tc-semana"></span></button><button data-p="mes" class="tot"><span class="tl">Este mes</span><span class="tm" id="tm-mes">$0</span><span class="tc" id="tc-mes"></span></button></div>
+      <div class="acciones">
+        <button id="btnProbar" class="btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Probar voz</button>
+        
+      </div>
     </div>
   </section>
 
-    <div id="instalarCaja" class="oculto">
+  <div id="pago"><div class="pagoCaja">
+    <div class="etq">PAGO RECIBIDO</div>
+    <div class="valor" id="pValor"></div>
+    <div class="nombre" id="pNombre"></div>
+    <div class="plat" id="pPlat"></div>
+  </div></div>
+
+  <div id="instalarCaja" class="oculto">
     <button id="instalar">⬇ Instalar VozPant Terminal en este computador</button>
     <div id="instalarAyuda">Se abre como una app, sin buscar la dirección. Después: clic derecho al icono en la barra de tareas &rsaquo; <b>Anclar a la barra de tareas</b>.</div>
   </div>
@@ -225,19 +273,35 @@ function renderHistorial() {
   const desde = inicioPeriodo(periodo);
   const lista = [...pagos.values()].filter(p => (p.fecha || 0) >= desde).sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
   const total = lista.reduce((s, p) => s + (Number(p.valor) || 0), 0);
-  $("resumen").textContent = NOMBRE_PERIODO[periodo] + ": " + pesos(total) + " · " + lista.length + (lista.length === 1 ? " pago" : " pagos");
-  const cont = $("hist"); cont.textContent = "";
+  for (const pr of ["dia", "semana", "mes"]) {
+    const d0 = inicioPeriodo(pr);
+    const l = [...pagos.values()].filter(p => (p.fecha || 0) > d0);
+    $("tm-" + pr).textContent = pesos(l.reduce((a, p) => a + (Number(p.valor) || 0), 0));
+    $("tc-" + pr).textContent = l.length + (l.length === 1 ? " pago" : " pagos");
+  }
+  const cont = $("hist"); const stPrev = cont.scrollTop; cont.textContent = "";
   if (!lista.length) { const v = document.createElement("div"); v.className = "vacio"; v.textContent = "No hay pagos en este periodo."; cont.appendChild(v); }
   for (const p of lista.slice(0, 300)) {
     const f = new Date(p.fecha || 0);
     const hora = f.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
     const cuando = periodo === "dia" ? hora : f.toLocaleDateString("es-CO", { day: "2-digit", month: "2-digit" }) + " " + hora;
-    const fila = document.createElement("div"); fila.className = "fila";
-    const izq = document.createElement("span"); izq.textContent = cuando + "  ·  " + (p.nombre || "") + (p.plataforma ? "  (" + p.plataforma + ")" : "");
+    const fila = document.createElement("div"); fila.className = "fila" + (p === lista[0] ? " nuevo" : "");
+    const cHora = document.createElement("span"); cHora.className = "hora"; cHora.textContent = (p === lista[0] && p.fecha) ? haceTexto(p.fecha) : cuando;
+    const cQuien = document.createElement("span"); cQuien.className = "quien"; cQuien.textContent = p.nombre || "";
+    const cPlat = document.createElement("span");
+    const clavePlat = String(p.plataforma || "").toLowerCase();
+    cPlat.className = "plat" + (["nu", "nequi", "bancolombia"].includes(clavePlat) ? " " + clavePlat : "");
+    cPlat.textContent = p.plataforma || "";
+    if (!p.plataforma) cPlat.style.display = "none";
     const der = document.createElement("b"); der.textContent = pesos(p.valor);
-    fila.append(izq, der); cont.appendChild(fila);
+    fila.append(cHora, cQuien, cPlat, der); cont.appendChild(fila);
   }
+  cont.scrollTop = stPrev;
   document.querySelectorAll("#periodos button").forEach(b => b.classList.toggle("activo", b.dataset.p === periodo));
+}
+function haceTexto(t) {
+  const m = Math.max(0, Math.floor((Date.now() - t) / 60000));
+  return "hace " + (m < 1 ? "menos de 1 min" : m < 60 ? m + " min" : m < 1440 ? Math.floor(m / 60) + " h" : Math.floor(m / 1440) + (m < 2880 ? " día" : " días"));
 }
 let renderPendiente = false;
 function pedirRender() { if (renderPendiente) return; renderPendiente = true; setTimeout(() => { renderPendiente = false; renderHistorial(); }, 60); }
@@ -409,6 +473,24 @@ $("btnProbar").onclick = () => {
 if (!CONFIGURADO) aviso("Modo de prueba: todavía no está conectado a Firebase. Puedes oír la voz con «Probar voz».");
 renderHistorial();
 if (localStorage.getItem(LS.grupo)) vista("iniciar"); else vista(CONFIGURADO ? "vincular" : "escuchando");
+
+function actualizarUltimo() {
+  const el = $("rUltimo"); if (!el) return;
+  let ult = 0; pagos.forEach(p => { const t = Number(p.fecha) || 0; if (t > ult) ult = t; });
+  if (!ult) { el.textContent = "Aún no hay pagos"; return; }
+  const m = Math.max(0, Math.floor((Date.now() - ult) / 60000));
+  el.textContent = "Último pago hace " + (m < 1 ? "menos de 1 min" : m < 60 ? m + " min" : m < 1440 ? Math.floor(m / 60) + " h" : Math.floor(m / 1440) + (m < 2880 ? " día" : " días"));
+}
+setInterval(actualizarUltimo, 30000);
+
+/* Vista de demostración (sin Firebase ni voz): ?demo=1 muestra el tablero con datos de ejemplo; ?demo=1&pago=1 muestra el aviso de pago. */
+if (new URLSearchParams(location.search).get("demo") === "1") {
+  const ahoraDemo = Date.now();
+  [["Pago Bre-B", "NEQUI", 3000, 5], ["EDWARDO MARLON PINZON", "NU", 3, 65], ["GLORIA PATRICIA RAMIREZ", "BANCOLOMBIA", 30000, 120], ["SARA DANIELA OJEDA DIAZ", "NU", 220000, 300]].forEach((x, i) => pagos.set("demo" + i, { id: "demo" + i, nombre: x[0], plataforma: x[1], valor: x[2], fecha: ahoraDemo - x[3] * 60000 }));
+  vista("escuchando"); $("punto").classList.add("ok"); renderHistorial();
+  const sgDemo = $("senal"); sgDemo.className = "senal buena"; sgDemo.textContent = "✓ Teléfono del titular conectado";
+  if (new URLSearchParams(location.search).get("pago") === "1") mostrarPago({ valor: 15000, nombre: "GLORIA PATRICIA RAMIREZ", plataforma: "BANCOLOMBIA" }, false);
+}
 </script>
 <script>
 /* Instalar como app (PWA). El anclaje a la barra de tareas lo hace el usuario una vez. */
