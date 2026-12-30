@@ -108,6 +108,8 @@
   #hist .fila.nuevo b { font-size: 40px; font-weight: 900; }
   #hist .fila.nuevo .hora { font-size: 15px; color: var(--verde2); font-weight: 700; }
   .acciones { margin-top: 12px; }
+  .btnTop { margin: 0 0 0 4px; padding: 8px 16px; font-size: 14px; }
+  body:not(.activa) #btnDesvincular2 { display: none; }
   @media (max-width: 860px) { .tablero { grid-template-columns: 1fr; } #hist { max-height: 46vh; } .app { padding: 14px 14px 20px; } }
 </style>
 </head>
@@ -115,6 +117,7 @@
 <main class="app">
   <header class="top">
     <div class="marca"><img src="icon-192.png" alt=""><span>VozPant</span><small>Terminal</small></div>
+    <button id="btnDesvincular2" class="btn btnTop"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Desvincular</button>
     <div id="senal" class="senal oculto"></div>
     <div id="chipVoz" class="senal buena"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Voz activada</div>
   </header>
@@ -147,7 +150,7 @@
       <div id="periodos"><button data-p="dia" class="tot activo"><span class="tl">Hoy</span><span class="tm" id="tm-dia">$0</span><span class="tc" id="tc-dia"></span></button><button data-p="semana" class="tot"><span class="tl">Esta semana</span><span class="tm" id="tm-semana">$0</span><span class="tc" id="tc-semana"></span></button><button data-p="mes" class="tot"><span class="tl">Este mes</span><span class="tm" id="tm-mes">$0</span><span class="tc" id="tc-mes"></span></button></div>
       <div class="acciones">
         <button id="btnProbar" class="btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Probar voz</button>
-        <button id="btnDesvincular2" class="btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Desvincular</button>
+        
       </div>
     </div>
   </section>
